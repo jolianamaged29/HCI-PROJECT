@@ -1,1 +1,27 @@
-/* You can add global styles to this file, and also import other style files */
+body { margin: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f4f6f8; }
+
+.top-navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 2rem;
+  height: 64px;
+  background-color: #ffffff;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+  border-bottom: 1px solid #eaeaea;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+.nav-brand { display: flex; align-items: center; gap: 10px; }
+.brand-text { font-size: 1.25rem; font-weight: 700; color: #333; letter-spacing: -0.5px; }
+
+.nav-links { display: flex; align-items: center; gap: 20px; }
+.nav-links a { text-decoration: none; color: #555; font-weight: 500; font-size: 0.95rem; transition: color 0.2s; }
+.nav-links a:hover, .nav-links a.active-link { color: #4CAF50; }
+
+.register-btn { background: #4CAF50; color: white !important; padding: 8px 16px; border-radius: 6px; }
+.logout-btn { background: none; border: 1px solid #ddd; padding: 6px 12px; border-radius: 4px; cursor: pointer; color: #666; font-size: 0.9rem; }
+.logout-btn:hover { background: #f9f9f9; color: #333; }
+.user-greeting { color: #888; font-size: 0.9rem; margin-right: 10px; }

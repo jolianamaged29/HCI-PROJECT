@@ -1,0 +1,41 @@
+<div class="register-card">
+  <h1 class="register-header">Create Account</h1>
+
+  <div *ngIf="successMessage" class="p-3 mb-4 bg-green-100 border-green-500 text-green-700 border-round text-center">
+    <i class="pi pi-check-circle text-xl mb-2"></i>
+    <p class="m-0 font-bold">Registration Successful!</p>
+    <p class="text-sm mt-2">Your account is pending approval from an Administrator.</p>
+    <p class="text-sm">Please wait for activation before logging in.</p>
+    <a routerLink="/login" class="block mt-3 font-bold underline cursor-pointer text-green-800">Go to Login</a>
+  </div>
+
+  <form [formGroup]="registerForm" (ngSubmit)="onRegister()" *ngIf="!successMessage">
+    
+    <div class="form-group">
+      <label>Username</label>
+      <input type="text" pInputText formControlName="username" class="w-full p-inputtext-lg" placeholder="Choose a username"/>
+    </div>
+
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" pInputText formControlName="password" class="w-full p-inputtext-lg" placeholder="Create a password"/>
+    </div>
+
+    <div class="form-group">
+      <label>I am a:</label>
+      <select formControlName="role" class="custom-select">
+        <option value="student">Student</option>
+        <option value="instructor">Instructor</option>
+      </select>
+    </div>
+
+    <div class="button-container">
+      <button pButton type="submit" label="Register" [disabled]="registerForm.invalid" class="p-button-lg w-full"></button>
+      
+      <a routerLink="/login" class="login-link">
+        Already have an account? <strong>Login here</strong>
+      </a>
+    </div>
+
+  </form>
+</div>

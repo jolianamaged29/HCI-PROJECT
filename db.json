@@ -1,0 +1,222 @@
+{
+  "users": [
+    {
+      "id": "1",
+      "username": "admin",
+      "password": "123",
+      "role": "admin",
+      "status": "active"
+    },
+    {
+      "id": "2",
+      "username": "student",
+      "password": "123",
+      "role": "student"
+    },
+    {
+      "id": "3",
+      "username": "instructor",
+      "password": "123",
+      "role": "instructor"
+    },
+    {
+      "id": "99e5",
+      "username": "st",
+      "password": "st",
+      "role": "student"
+    },
+    {
+      "id": "5eea",
+      "username": "swer",
+      "password": "swer",
+      "role": "student",
+      "status": "active"
+    },
+    {
+      "id": "d3d8",
+      "username": "qw",
+      "password": "qw",
+      "role": "student",
+      "status": "active"
+    }
+  ],
+  "courses": [
+    {
+      "id": "1",
+      "title": "Angular Masterclass",
+      "instructor": "instructor",
+      "price": 100,
+      "archived": false,
+      "description": "",
+      "category": "Development",
+      "imageUrl": "data:image/jpeg;base64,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"
+    },
+    {
+      "id": "d394",
+      "title": "Test",
+      "price": 100,
+      "instructor": "instructor",
+      "archived": true
+    }
+  ],
+  "enrollments": [
+    {
+      "id": "1",
+      "student": "student",
+      "courseId": 1,
+      "courseTitle": "Angular Masterclass",
+      "status": "approved"
+    },
+    {
+      "id": "8d35",
+      "student": "student",
+      "courseId": "d394",
+      "courseTitle": "Test",
+      "status": "approved"
+    },
+    {
+      "id": "1743",
+      "student": "swer",
+      "courseId": "1",
+      "courseTitle": "Angular Masterclass",
+      "status": "approved"
+    },
+    {
+      "id": "571a",
+      "student": "st",
+      "courseId": "1",
+      "courseTitle": "Angular Masterclass",
+      "status": "approved"
+    },
+    {
+      "id": "91d5",
+      "student": "qw",
+      "courseId": "1",
+      "courseTitle": "Angular Masterclass",
+      "status": "approved"
+    }
+  ],
+  "contents": [
+    {
+      "id": "1",
+      "courseId": 1,
+      "title": "Intro Video",
+      "type": "video",
+      "url": "http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+      "duration": 100,
+      "index": 0
+    },
+    {
+      "id": "2",
+      "courseId": 1,
+      "title": "Course Syllabus",
+      "type": "pdf",
+      "url": "/assets/Lab8.pdf",
+      "totalPages": 17,
+      "index": 1
+    },
+    {
+      "id": "3",
+      "courseId": 1,
+      "title": "Quiz 1",
+      "type": "assignment",
+      "questions": [
+        {
+          "text": "What is Angular?",
+          "options": [
+            "Framework",
+            "Library",
+            "Language",
+            "Database"
+          ],
+          "correct": 0
+        },
+        {
+          "text": "Does Angular use TypeScript?",
+          "options": [
+            "No",
+            "Yes",
+            "Maybe",
+            "Sometimes"
+          ],
+          "correct": 1
+        }
+      ],
+      "index": 1
+    },
+    {
+      "id": "fec0",
+      "title": "Quiz 2",
+      "type": "assignment",
+      "courseId": "1",
+      "questions": [
+        {
+          "text": "what is the test",
+          "options": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
+          "correct": 1
+        }
+      ],
+      "index": 2
+    }
+  ],
+  "progress": [
+    {
+      "id": "95fb",
+      "student": "student",
+      "contentId": "1",
+      "percentage": 100,
+      "pagesRead": 1
+    },
+    {
+      "id": "d386",
+      "student": "student",
+      "contentId": "2",
+      "percentage": 100,
+      "pagesRead": 17
+    },
+    {
+      "id": "8c55",
+      "student": "student",
+      "contentId": "3",
+      "percentage": 100,
+      "pagesRead": 1
+    },
+    {
+      "id": "5254",
+      "student": "student",
+      "contentId": "fec0",
+      "percentage": 100,
+      "pagesRead": 1
+    }
+  ],
+  "grades": [
+    {
+      "student": "student",
+      "assignmentId": "3",
+      "score": 2,
+      "totalQuestions": 2,
+      "percentage": 100,
+      "studentAnswers": [
+        0,
+        1
+      ],
+      "id": "e6d3"
+    },
+    {
+      "id": "4050",
+      "student": "student",
+      "assignmentId": "fec0",
+      "score": 1,
+      "totalQuestions": 1,
+      "percentage": 100,
+      "studentAnswers": [
+        1
+      ]
+    }
+  ]
+}

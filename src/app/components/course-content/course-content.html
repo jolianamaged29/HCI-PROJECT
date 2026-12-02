@@ -1,0 +1,127 @@
+<div class="course-layout">
+
+  <aside class="course-sidebar">
+    
+    <div class="sidebar-header">
+      <h3 class="course-title" [title]="course?.title">{{ course?.title }}</h3>
+      
+      <div class="progress-section">
+        <span>Your Progress</span>
+        <strong>{{ totalProgress }}%</strong>
+        <p-progressBar [value]="totalProgress" [showValue]="false" 
+                       [style]="{'height': '6px', 'margin-top': '8px', 'background': '#334155'}"></p-progressBar>
+      </div>
+    </div>
+
+    <ul class="module-list">
+      <li *ngFor="let item of contents; let i = index" 
+          class="module-item" 
+          [class.active]="activeItem?.id === item.id"
+          [class.opacity-50]="!canAccess(item)"
+          [class.cursor-not-allowed]="!canAccess(item)"
+          (click)="selectItem(item)">
+        
+        <i class="pi module-icon" [ngClass]="{
+          'pi-video': item.type === 'video',
+          'pi-file-pdf': item.type === 'pdf',
+          'pi-list': item.type === 'assignment'
+        }"></i>
+        
+        <span class="module-text">{{ i + 1 }}. {{ item.title }}</span>
+        
+        <i *ngIf="!canAccess(item)" class="pi pi-lock status-icon text-gray-500"></i>
+        
+        <i *ngIf="canAccess(item) && getProgressValue(item.id) === 100" class="pi pi-check-circle status-icon text-green-400"></i>
+      </li>
+    </ul>
+  </aside>
+
+
+  <main class="course-viewer">
+    
+    <div *ngIf="!activeItem" class="flex flex-column align-items-center justify-content-center h-full text-center">
+      <i class="pi pi-book text-6xl text-gray-300 mb-3"></i>
+      <h2 class="text-700 font-normal">Select a module to begin learning</h2>
+    </div>
+
+    <div *ngIf="activeItem" class="flex flex-column h-full">
+      
+      <div class="viewer-header">
+        <h2 class="m-0 text-xl font-bold text-800">
+          <i class="pi mr-2 text-primary" [ngClass]="{'pi-video': activeItem.type==='video', 'pi-file-pdf': activeItem.type==='pdf'}"></i>
+          {{ activeItem.title }}
+        </h2>
+        <span class="p-tag" [class.p-tag-success]="activeProgress.percentage === 100">
+          {{ activeProgress.percentage }}% Done
+        </span>
+      </div>
+
+      <div class="viewer-body">
+        
+        <div *ngIf="activeItem.type === 'video'" class="flex-grow-1 bg-black-alpha-90 flex align-items-center justify-content-center p-4">
+          <video #videoPlayer width="100%" controls (timeupdate)="onVideoTimeUpdate()" 
+                 style="max-height: 80vh; max-width: 100%; box-shadow: 0 10px 30px rgba(0,0,0,0.5); border-radius: 8px;">
+            <source [src]="safeContentUrl" type="video/mp4">
+            Your browser does not support video.
+          </video>
+        </div>
+
+        <div *ngIf="activeItem.type === 'pdf'" class="flex flex-column align-items-center bg-gray-100 h-full p-4">
+      
+          <div class="w-full bg-white shadow-3 overflow-hidden relative flex align-items-center justify-content-center" 
+               style="height: 60vh; border: 1px solid #ccc;">
+            
+            <pdf-viewer
+              [src]="activeItem.url"
+              [page]="activeProgress.pagesRead"
+              [show-all]="false"
+              [render-text]="true"
+              
+              [original-size]="false" 
+              [zoom-scale]="'page-fit'" 
+              [autoresize]="true"
+              
+              style="display: block; width: 100%; height: 100%;"
+            ></pdf-viewer>
+
+          </div>
+
+          <div class="w-full bg-white p-3 border-round-bottom shadow-2 border-1 border-gray-300 mt-2 flex justify-content-between align-items-center">
+            <span class="font-bold text-700">Reading Tracker:</span>
+            
+            <div class="flex align-items-center gap-2">
+              <button pButton icon="pi pi-chevron-left" class="p-button-outlined p-button-sm" 
+                      (click)="prevPage()" [disabled]="activeProgress.pagesRead <= 1"></button>
+              
+              <span class="font-bold text-lg px-3">{{ activeProgress.pagesRead }} / {{ activeItem.totalPages }}</span>
+              
+              <button pButton icon="pi pi-chevron-right" class="p-button-outlined p-button-sm" 
+                      (click)="nextPage()" [disabled]="activeProgress.pagesRead >= activeItem.totalPages"></button>
+            </div>
+
+            <div class="w-12rem flex align-items-center gap-2">
+              <span class="text-sm">Progress:</span>
+              <p-progressBar [value]="activeProgress.percentage" [showValue]="true" styleClass="h-1rem w-full"></p-progressBar>
+            </div>
+          </div>
+        </div>
+
+        <div *ngIf="activeItem.type === 'assignment'" class="p-5 bg-gray-50 flex-grow-1">
+          <div class="surface-card p-5 border-round shadow-2 max-w-40rem mx-auto">
+            <div *ngFor="let q of activeItem.questions; let i = index" class="mb-5">
+              <h4 class="mb-3 text-lg font-medium">Q{{i+1}}: {{ q.text }}</h4>
+              <div class="flex flex-column gap-2 ml-2">
+                <div *ngFor="let opt of q.options; let optIndex = index" class="field-checkbox">
+                  <p-radioButton [name]="'q'+i" [value]="optIndex" [(ngModel)]="q.selected" [inputId]="'opt'+i+'_'+optIndex"></p-radioButton>
+                  <label [for]="'opt'+i+'_'+optIndex" class="ml-2 cursor-pointer">{{ opt }}</label>
+                </div>
+              </div>
+            </div>
+            <p-button label="Submit Quiz" icon="pi pi-check" (click)="submitCurrentQuiz()" styleClass="w-full"></p-button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+</div>

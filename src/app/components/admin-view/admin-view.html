@@ -1,0 +1,155 @@
+<div class="p-4">
+  <div class="mb-4">
+    <h1 class="text-3xl font-bold text-gray-800">Admin Administration</h1>
+    <p class="text-gray-500">Manage system users, enrollments, and course catalog.</p>
+  </div>
+
+  <p-tabView>
+    
+    <p-tabPanel header="User Accounts" leftIcon="pi pi-users">
+      <p-card styleClass="shadow-1">
+        <p-table [value]="users" [tableStyle]="{'min-width': '50rem'}" styleClass="p-datatable-striped">
+          <ng-template pTemplate="header">
+            <tr><th>ID</th><th>Username</th><th>Role</th><th>Status</th><th>Actions</th></tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-user>
+            <tr>
+              <td>{{ user.id }}</td>
+              <td class="font-bold">{{ user.username }}</td>
+              <td>
+                <span class="p-tag" [ngClass]="{'p-tag-info': user.role === 'student','p-tag-warning': user.role === 'instructor','p-tag-danger': user.role === 'admin'}">
+                  {{ user.role | uppercase }}
+                </span>
+              </td>
+              <td>
+                <span class="p-badge" [ngClass]="(user.status || 'active') === 'active' ? 'p-badge-success' : 'p-badge-warning'">
+                  {{ (user.status || 'active') | uppercase }}
+                </span>
+              </td>
+              <td>
+                <button pButton [icon]="(user.status || 'active') === 'active' ? 'pi pi-ban' : 'pi pi-check'" 
+                        class="p-button-sm mr-2" [class.p-button-warning]="(user.status||'active')==='active'" [class.p-button-success]="(user.status||'active')!=='active'"
+                        (click)="toggleUserStatus(user)"></button>
+                <button pButton icon="pi pi-trash" class="p-button-danger p-button-sm" (click)="deleteUser(user)"></button>
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </p-card>
+    </p-tabPanel>
+
+    <p-tabPanel header="Enrollment Requests" leftIcon="pi pi-check-circle">
+      <p-card styleClass="shadow-1">
+        
+        <div *ngIf="enrollments.length === 0" class="text-center p-4 text-gray-500">
+          <i class="pi pi-inbox text-4xl mb-2"></i>
+          <p>No pending enrollment requests.</p>
+        </div>
+
+        <p-table [value]="enrollments" *ngIf="enrollments.length > 0" [tableStyle]="{'min-width': '50rem'}">
+          <ng-template pTemplate="header">
+            <tr><th>Student</th><th>Course</th><th>Status</th><th>Actions</th></tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-req>
+            <tr>
+              <td class="font-bold">{{ req.student }}</td>
+              <td>{{ req.courseTitle }}</td>
+              <td><span class="p-badge p-badge-warning">PENDING</span></td>
+              <td>
+                <button pButton label="Approve" icon="pi pi-check" class="p-button-success p-button-sm mr-2" (click)="approveEnrollment(req)"></button>
+                <button pButton label="Reject" icon="pi pi-times" class="p-button-danger p-button-outlined p-button-sm" (click)="rejectEnrollment(req)"></button>
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </p-card>
+    </p-tabPanel>
+
+    <p-tabPanel header="Courses Catalog" leftIcon="pi pi-book">
+      <div class="flex justify-content-end mb-3">
+        <p-button label="Add New Course" icon="pi pi-plus" (click)="openCreateCourse()"></p-button>
+      </div>
+
+      <p-card styleClass="shadow-1">
+        <p-table [value]="courses" [tableStyle]="{'min-width': '60rem'}">
+          <ng-template pTemplate="header">
+            <tr><th>Title</th><th>Instructor</th><th>Category</th><th>Price</th><th>State</th><th>Actions</th></tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-course>
+            <tr>
+              <td class="font-bold">{{ course.title }}</td>
+              <td>{{ course.instructor }}</td>
+              <td>{{ course.category || 'General' }}</td>
+              <td>${{ course.price }}</td>
+              <td>
+                <span class="p-tag" [ngClass]="course.archived ? 'p-tag-warning' : 'p-tag-success'">
+                  {{ course.archived ? 'ARCHIVED' : 'LIVE' }}
+                </span>
+              </td>
+              <td>
+                <button pButton icon="pi pi-pencil" class="p-button-rounded p-button-info p-button-text mr-2" (click)="openEditCourse(course)"></button>
+                <button pButton [icon]="course.archived ? 'pi pi-refresh' : 'pi pi-archive'" class="p-button-sm" 
+                        [class.p-button-success]="course.archived" [class.p-button-warning]="!course.archived"
+                        (click)="toggleArchiveCourse(course)"></button>
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </p-card>
+    </p-tabPanel>
+
+  </p-tabView>
+
+  <p-dialog [header]="isEditMode ? 'Edit Course Details' : 'Create New Course'" 
+            [(visible)]="showCourseDialog" 
+            [modal]="true" 
+            [style]="{width: '600px'}"
+            [draggable]="false" 
+            [resizable]="false">
+    
+    <form [formGroup]="courseForm" (ngSubmit)="saveCourse()" class="flex flex-column gap-3 mt-2">
+      <div class="formgrid grid">
+        <div class="field col-8">
+          <label class="font-bold">Course Title</label>
+          <input pInputText formControlName="title" class="w-full" placeholder="e.g. Angular Masterclass"/>
+        </div>
+        <div class="field col-4">
+          <label class="font-bold">Category</label>
+          <select formControlName="category" class="w-full p-inputtext">
+            <option value="Development">Development</option>
+            <option value="Business">Business</option>
+            <option value="Design">Design</option>
+            <option value="Marketing">Marketing</option>
+          </select>
+        </div>
+      </div>
+      <div class="formgrid grid">
+        <div class="field col-8">
+          <label class="font-bold">Assigned Instructor</label>
+          <select formControlName="instructor" class="w-full p-inputtext">
+            <option value="" disabled>Select an Instructor</option>
+            <option *ngFor="let inst of instructors" [value]="inst.username">{{ inst.username }}</option>
+          </select>
+          <small class="text-gray-500" *ngIf="instructors.length === 0">No instructors found. Create one in User tab.</small>
+        </div>
+        <div class="field col-4">
+          <label class="font-bold">Price ($)</label>
+          <input type="number" pInputText formControlName="price" class="w-full" min="0"/>
+        </div>
+      </div>
+      <div class="field">
+        <label class="font-bold">Thumbnail Image URL</label>
+        <input pInputText formControlName="imageUrl" class="w-full" placeholder="https://example.com/image.jpg"/>
+      </div>
+      <div class="field">
+        <label class="font-bold">Description</label>
+        <textarea pInputTextarea formControlName="description" rows="4" class="w-full" placeholder="Enter course description..."></textarea>
+      </div>
+      <div class="flex justify-content-end gap-2 pt-3 border-top-1 surface-border">
+        <button pButton type="button" label="Cancel" class="p-button-text" (click)="showCourseDialog = false"></button>
+        <button pButton type="submit" [label]="isEditMode ? 'Save Changes' : 'Create Course'" [disabled]="courseForm.invalid"></button>
+      </div>
+    </form>
+  </p-dialog>
+
+</div>

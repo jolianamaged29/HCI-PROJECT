@@ -1,0 +1,92 @@
+.course-layout {
+  display: flex;
+  height: calc(100vh - 64px);
+  overflow: hidden;
+}
+
+.course-sidebar {
+  width: 300px;
+  background-color: #1e293b;
+  color: #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  box-shadow: 4px 0 10px rgba(0,0,0,0.1);
+  z-index: 10;
+}
+
+.sidebar-header {
+  padding: 1.5rem;
+  background-color: #0f172a;
+  border-bottom: 1px solid #334155;
+}
+
+.course-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 0 0 1rem 0;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.progress-section span { font-size: 0.85rem; color: #94a3b8; }
+.progress-section strong { color: #4ade80; float: right; }
+
+.module-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  overflow-y: auto;
+}
+
+.module-item {
+  display: flex;
+  align-items: center;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid #334155;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  color: #cbd5e1;
+}
+
+.module-item:hover { background-color: #334155; color: #fff; }
+
+.module-item.active {
+  background-color: #2563eb;
+  color: white;
+  border-left: 4px solid #60a5fa;
+}
+
+.module-icon { margin-right: 12px; font-size: 1.1rem; opacity: 0.8; }
+.module-text { flex-grow: 1; font-size: 0.95rem; font-weight: 500; }
+.status-icon { margin-left: 10px; font-size: 1rem; }
+
+.course-viewer {
+  flex-grow: 1;
+  background-color: #f1f5f9;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+
+.viewer-header {
+  background: white;
+  padding: 1.25rem 2rem;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.viewer-body {
+  flex-grow: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.pdf-container { height: 100%; display: flex; flex-direction: column; }
+.full-frame { width: 100%; flex-grow: 1; border: none; }

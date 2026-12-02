@@ -1,0 +1,66 @@
+<div class="student-dashboard">
+  
+  <header class="dashboard-header">
+    
+    <div class="header-text">
+      <h1>Course Catalog</h1>
+      <p>Explore, enroll, and master new skills.</p>
+    </div>
+
+    <div class="filters-container">
+      
+      <select class="category-select" [(ngModel)]="selectedCategory" (change)="filterCourses()">
+        <option value="">All Categories</option>
+        <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
+      </select>
+
+      <div class="search-box">
+        <i class="pi pi-search"></i>
+        <input type="text" 
+               placeholder="Search course titles..." 
+               [(ngModel)]="searchTerm" 
+               (keyup)="filterCourses()" />
+      </div>
+
+    </div>
+    
+  </header>
+
+  <div *ngIf="availableCourses.length === 0" class="empty-state">
+    <i class="pi pi-search"></i>
+    <h3>No courses found.</h3>
+  </div>
+
+  <div class="course-grid" *ngIf="availableCourses.length > 0">
+    <div *ngFor="let course of availableCourses" class="course-card">
+      <div class="card-image-wrapper">
+        <img [src]="course.imageUrl || 'https://www.primefaces.org/cdn/primeng/images/usercard.png'" 
+             alt="{{ course.title }}"
+             onerror="this.src='https://www.primefaces.org/cdn/primeng/images/usercard.png'">
+        <span class="category-badge" [style.background-color]="getCategoryColor(course.category)">
+          {{ course.category || 'General' }}
+        </span>
+      </div>
+
+      <div class="card-content">
+        <h3 class="course-title" [title]="course.title">{{ course.title }}</h3>
+        <div class="instructor-info"><i class="pi pi-user"></i><span>{{ course.instructor }}</span></div>
+        <p class="course-desc">{{ course.description || 'No description provided.' }}</p>
+        <div class="divider"></div>
+        <div class="card-footer">
+          <div class="price-tag">
+            <span *ngIf="course.price > 0">${{ course.price }}</span>
+            <span *ngIf="course.price === 0" class="free-text">FREE</span>
+          </div>
+          <button pButton 
+                  [label]="isEnrolled(course.id) ? 'Continue Learning' : 'Enroll Now'" 
+                  [icon]="isEnrolled(course.id) ? 'pi pi-play-circle' : 'pi pi-shopping-cart'"
+                  [class]="isEnrolled(course.id) ? 'p-button-outlined p-button-secondary' : 'p-button-primary'"
+                  class="action-btn"
+                  (click)="handleCourseAction(course)">
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

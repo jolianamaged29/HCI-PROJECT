@@ -1,0 +1,26 @@
+<div class="login-card">
+  <h1 class="login-header">LMS Login</h1>
+
+  <div *ngIf="errorMessage" class="p-3 mb-4 bg-red-100 text-red-700 border-round flex align-items-center">
+    <i class="pi pi-exclamation-triangle mr-2"></i>
+    <span>{{ errorMessage }}</span>
+  </div>
+
+  <div class="form-group">
+    <label>Username</label>
+    <input type="text" pInputText [(ngModel)]="username" class="w-full p-inputtext-lg" placeholder="Enter username">
+  </div>
+
+  <div class="form-group">
+    <label>Password</label>
+    <input type="password" pInputText [(ngModel)]="password" class="w-full p-inputtext-lg" placeholder="Enter password">
+  </div>
+
+  <div class="button-container">
+    <button pButton label="Login" class="custom-login-btn p-button-lg" (click)="onLogin()"></button>
+  </div>
+  
+  <div class="text-center mt-3">
+    <a routerLink="/register" class="no-underline text-blue-500 hover:underline">Create an Account</a>
+  </div>
+</div>

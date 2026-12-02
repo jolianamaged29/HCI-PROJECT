@@ -1,0 +1,239 @@
+<div class="p-4">
+  
+  <div *ngIf="!selectedCourse || showMonitorDialog">
+    
+    <div class="flex justify-content-between align-items-center mb-4" *ngIf="!showMonitorDialog">
+      <h1>Instructor Dashboard</h1>
+      <p-button label="Create New Course" icon="pi pi-plus" (click)="openCreateDialog()"></p-button>
+    </div>
+
+    <p-card styleClass="shadow-2" *ngIf="!showMonitorDialog">
+      <p-table [value]="myCourses" [tableStyle]="{'min-width': '60rem'}">
+        <ng-template pTemplate="header">
+          <tr>
+            <th>Title</th>
+            <th>Instructor</th>
+            <th>Price</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-course>
+          <tr>
+            <td class="font-bold">{{ course.title }}</td>
+            <td>{{ course.instructor }}</td>
+            <td>${{ course.price }}</td>
+            <td>
+              <span class="p-badge" [ngClass]="course.archived ? 'p-badge-warning' : 'p-badge-success'">
+                {{ course.archived ? 'Archived' : 'Active' }}
+              </span>
+            </td>
+            <td>
+              <button pButton icon="pi pi-pencil" class="p-button-rounded p-button-info p-button-text mr-2" (click)="openEditDialog(course)"></button>
+              <button pButton icon="pi pi-chart-bar" class="p-button-rounded p-button-help p-button-text mr-2" (click)="openMonitorDialog(course)"></button>
+              <button pButton label="Content" icon="pi pi-cog" class="p-button-outlined p-button-sm mr-2" (click)="manageCourse(course)"></button>
+              <button pButton *ngIf="role === 'admin'" [icon]="course.archived ? 'pi pi-refresh' : 'pi pi-archive'" (click)="archiveCourse(course)" class="p-button-sm"></button>
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </p-card>
+
+    <p-dialog [header]="isEditMode ? 'Edit Course' : 'Create New Course'" [(visible)]="showCreateDialog" [modal]="true" [style]="{width: '450px'}">
+      <form [formGroup]="courseForm" (ngSubmit)="saveCourse()" class="flex flex-column gap-3 mt-3">
+        <input pInputText formControlName="title" placeholder="Course Title" class="w-full"/>
+        <input pInputText type="number" formControlName="price" placeholder="Price" class="w-full"/>
+        <p-button type="submit" [label]="isEditMode ? 'Update' : 'Create'" [disabled]="courseForm.invalid" class="w-full"></p-button>
+      </form>
+    </p-dialog>
+
+  </div>
+
+
+  <div *ngIf="selectedCourse && !showMonitorDialog">
+    <div class="flex align-items-center gap-3 mb-4 pb-3 border-bottom-1 surface-border">
+      <button pButton icon="pi pi-arrow-left" class="p-button-text" (click)="backToDashboard()"></button>
+      <h1>Editing: {{ selectedCourse.title }}</h1>
+    </div>
+
+    <div class="grid">
+      <div class="col-12 md:col-4">
+        <p-card header="Add Content">
+          <p-tabView [(activeIndex)]="activeTab">
+            
+            <p-tabPanel header="Video">
+              <form [formGroup]="videoForm" (ngSubmit)="addVideo()" class="flex flex-column gap-3">
+                <input pInputText formControlName="title" placeholder="Title" class="w-full">
+                <input pInputText formControlName="url" placeholder="URL" class="w-full">
+                <input type="number" pInputText formControlName="duration" placeholder="Mins" class="w-full">
+                <p-button type="submit" label="Add" [disabled]="videoForm.invalid"></p-button>
+              </form>
+            </p-tabPanel>
+            
+            <p-tabPanel header="PDF">
+              <form [formGroup]="pdfForm" (ngSubmit)="addPdf()" class="flex flex-column gap-3">
+                <input pInputText formControlName="title" placeholder="Title" class="w-full">
+                <input pInputText formControlName="url" placeholder="Path" class="w-full">
+                <input type="number" pInputText formControlName="totalPages" placeholder="Pages" class="w-full">
+                <p-button type="submit" label="Add" [disabled]="pdfForm.invalid"></p-button>
+              </form>
+            </p-tabPanel>
+            
+            <p-tabPanel header="Assignment">
+              <form [formGroup]="quizForm" (ngSubmit)="addQuiz()" class="flex flex-column gap-3">
+                <input pInputText formControlName="title" placeholder="Quiz Title" class="w-full">
+                
+                <div formArrayName="questions">
+                  <div *ngFor="let q of questions.controls; let i = index" [formGroupName]="i" class="p-3 mb-3 border-1 border-gray-300 border-round surface-50">
+                    
+                    <div class="flex justify-content-between align-items-center mb-2">
+                      <span class="font-bold">Question {{i+1}}</span>
+                      <button *ngIf="questions.length > 1" pButton icon="pi pi-trash" class="p-button-danger p-button-text p-button-sm" (click)="removeQuestion(i)"></button>
+                    </div>
+                    
+                    <input pInputText formControlName="text" placeholder="Question Text" class="w-full mb-2">
+                    
+                    <div class="grid p-fluid">
+                      <div class="col-6"><input pInputText formControlName="opt1" placeholder="Option A"></div>
+                      <div class="col-6"><input pInputText formControlName="opt2" placeholder="Option B"></div>
+                      <div class="col-6"><input pInputText formControlName="opt3" placeholder="Option C"></div>
+                      <div class="col-6"><input pInputText formControlName="opt4" placeholder="Option D"></div>
+                    </div>
+
+                    <div class="mt-2">
+                      <label class="text-sm font-bold">Correct Answer:</label>
+                      <select formControlName="correct" class="w-full p-inputtext mt-1">
+                        <option [value]="0">Option A</option>
+                        <option [value]="1">Option B</option>
+                        <option [value]="2">Option C</option>
+                        <option [value]="3">Option D</option>
+                      </select>
+                    </div>
+
+                  </div>
+                </div>
+
+                <div class="flex gap-2">
+                  <p-button type="button" icon="pi pi-plus" label="Add Question" class="p-button-secondary w-full" (click)="addQuestion()"></p-button>
+                  <p-button type="submit" label="Save Quiz" class="w-full" [disabled]="quizForm.invalid"></p-button>
+                </div>
+
+              </form>
+            </p-tabPanel>
+
+          </p-tabView>
+        </p-card>
+      </div>
+
+      <div class="col-12 md:col-8">
+        <p-card header="Content List">
+          <p-table [value]="courseContent">
+            <ng-template pTemplate="header">
+              <tr>
+                <th style="width: 50px">Order</th> <th>Type</th>
+                <th>Title</th>
+                <th>Action</th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-item let-i="rowIndex">
+              <tr>
+                <td>
+                  <div class="flex flex-column">
+                    <button pButton icon="pi pi-angle-up" class="p-button-text p-button-sm py-0" 
+                            (click)="moveContent(i, 'up')" [disabled]="i === 0"></button>
+                    <button pButton icon="pi pi-angle-down" class="p-button-text p-button-sm py-0" 
+                            (click)="moveContent(i, 'down')" [disabled]="i === courseContent.length - 1"></button>
+                  </div>
+                </td>
+                
+                <td>
+                  <span class="p-badge" [class.p-badge-info]="item.type === 'video'" [class.p-badge-warning]="item.type === 'assignment'">
+                    {{ item.type | uppercase }}
+                  </span>
+                </td>
+                <td>{{ item.title }}</td>
+                <td><button pButton icon="pi pi-trash" class="p-button-danger p-button-sm" (click)="deleteContent(item.id)"></button></td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </p-card>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="modal-overlay" *ngIf="showMonitorDialog">
+  <div class="modal-content">
+    
+    <div class="modal-header">
+      <h2>Monitor: {{ selectedCourse?.title }}</h2>
+      <button class="close-btn" (click)="showMonitorDialog = false; backToDashboard()">×</button>
+    </div>
+
+    <div class="modal-body">
+      
+      <div *ngIf="studentStats.length === 0" class="text-center p-5">
+        <i class="pi pi-info-circle text-4xl text-blue-500 mb-3"></i>
+        <p class="text-lg">No students enrolled yet.</p>
+      </div>
+
+      <div *ngIf="studentStats.length > 0" class="table-container">
+        <table class="custom-table">
+          <thead>
+            <tr>
+              <th style="width: 20%">Student</th>
+              <th style="width: 25%">Overall Progress</th>
+              <th style="width: 55%">Quiz Details & Mistakes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let stat of studentStats">
+              
+              <td class="vertical-top">
+                <div class="font-bold text-lg mb-1">{{ stat.name }}</div>
+                <span class="status-badge" [class.approved]="stat.status === 'approved'">
+                  {{ stat.status | uppercase }}
+                </span>
+              </td>
+              
+              <td class="vertical-top">
+                <div class="mb-1 font-bold">{{ stat.progress }}% Completed</div>
+                <div class="progress-track" style="height: 10px;">
+                  <div class="progress-fill" [style.width.%]="stat.progress"></div>
+                </div>
+              </td>
+              
+              <td>
+                <div *ngFor="let quiz of stat.quizzes" class="mb-3 p-3 bg-gray-50 border-round border-1 border-gray-200">
+                  <div class="flex justify-content-between align-items-center mb-2">
+                    <span class="font-bold text-primary">{{ quiz.title }}</span>
+                    <span *ngIf="quiz.taken" class="font-bold" [style.color]="quiz.score >= 50 ? 'green' : 'red'">
+                      Score: {{ quiz.score }}%
+                    </span>
+                    <span *ngIf="!quiz.taken" class="text-gray-500 text-sm">Not taken</span>
+                  </div>
+                  
+                  <div *ngIf="quiz.taken && quiz.wrongQuestions.length > 0">
+                    <div class="text-xs font-bold text-red-600 mb-1">Mistakes:</div>
+                    <ul class="m-0 pl-3 text-sm text-gray-700">
+                      <li *ngFor="let wrong of quiz.wrongQuestions">{{ wrong }}</li>
+                    </ul>
+                  </div>
+                  
+                  <div *ngIf="quiz.taken && quiz.wrongQuestions.length === 0 && quiz.score > 0" class="text-xs text-green-600 font-bold">
+                    <i class="pi pi-check"></i> Perfect Score!
+                  </div>
+                </div>
+                
+                <div *ngIf="stat.quizzes.length === 0" class="text-gray-400 italic">No quizzes in this course.</div>
+              </td>
+
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+</div>
